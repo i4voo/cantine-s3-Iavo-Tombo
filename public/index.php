@@ -82,6 +82,35 @@ Flight::route('POST /reserver', function () {
         $afficher('Refuse - R1', 'erreur', $saisie);
         return;
     }
+
+
+/// R2 : les deux dates sont au format AAAA-MM-JJ et existent vraiment
+    $lireDate = function (string $texte) {
+        $d = DateTime::createFromFormat('!Y-m-d', $texte);
+        if ($d === false || $d->format('Y-m-d') !== $texte) {
+            return null;  
+        }
+        return $d;
+    };
+    $debut = $lireDate($dateDebut);
+    $fin = $lireDate($dateFin);
+    if ($debut === null || $fin === null) {
+        $afficher('Refuse -R2', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R2 : la date de fin pas avant la date de début
+    if ($fin < $debut) {
+        $afficher('Refuse -R2', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R2 : duree d'au plus 5 jours, premier et dernier jour compris
+    $nbJours = (int) $debut->diff($fin)->format('%a') + 1;
+    if ($nbJours > 5) {
+        $afficher('Refuse -R2', 'erreur', $saisie);
+        return;
+    }
  
 /// Enregistrement 
     $stmt = $pdo->prepare(

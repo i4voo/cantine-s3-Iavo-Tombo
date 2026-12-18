@@ -14,13 +14,13 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-|18/12/26 |T1 | | | |
-| | | | | |
+|18/12/26 |T1 |f43b553 |N1 :1,2,3,4,5,6,7,9 | |
+|18/12/26 |T2 | | n1 : 10,11,12| |
 | | | | | |
 
 ## Difficultés rencontrées
 
-(Un problème, la cause trouvée, la solution.)
+Rechere de fonction pour facilitees les convertion, IA m'a aide
 
 ## Apprentissages
 
