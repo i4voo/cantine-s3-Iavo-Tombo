@@ -17,12 +17,14 @@ Une ligne par tâche (ou par correction importante).
 |18/12/26 |T1 |f43b553 |N1 :1,2,3,4,5,6,7,9 | |
 |18/12/26 |T2 | 15207dc| n1 : 10,11,12| |
 |18/12/26 |T5 | 5510446| | |
-|18/12/26 |T5 | 5510446| | |
+|18/12/26 |T6 | 9f320ec| | |
 
 ## Difficultés rencontrées
 
-Rechere de fonction pour facilitees les convertion, IA m'a aide
+Rechere de fonction pour faciliter les convertion, IA m'a aide, 
 
 ## Apprentissages
 
-(Deux ou trois phrases : une notion maintenant comprise, une erreur à ne plus faire.)
+L'utilisation des requetes preparees.
+La decouverte des fonction d'arrondissement, recherches de longueur, convertion, l'exactitude des dates
+

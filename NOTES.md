@@ -5,7 +5,7 @@
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
 | Étudiant A | RANDRIANOELISOA Iavo| ETU005085 | i4voo |
-| Étudiant B | | ETU | |
+| Étudiant B | RANAIVO RAJAONARISOA Tombo | ETU4813 | user/Tonbeaula|
 
 Adresse du dépôt public : 
 https://github.com/i4voo/cantine-s3-Iavo-Tombo.git
@@ -80,7 +80,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-(Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
+Etudiant A : difficulte sur la generation de ses propres fonctions donc la convertion, recherche de longeur et convertion. Decision : Applicatijon de R1,R2,R7,R8
 
 ---
 
@@ -88,8 +88,8 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
+1. On a garde l'argent en entier parce que en php, les calculs des nombres a virgule ne sont pas exactes. L'exactitude est garantit en entier
+2.  On met le statut 
 3. 
 
 ### Niveau 2
