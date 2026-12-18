@@ -123,4 +123,187 @@ Flight::route('POST /reserver', function() {
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();   // nom du champ => valeur
+ 
+    $client = trim((string) ($donnees['client'] ?? ''));
+    $menu = trim((string) ($donnees['menu'] ?? ''));
+    $couvertsTexte = trim((string) ($donnees['couverts'] ?? ''));
+    $dateDebut = trim((string) ($donnees['date_debut'] ?? ''));
+    $dateFin = trim((string) ($donnees['date_fin'] ?? ''));
+    $dateJour = trim((string) ($donnees['date_jour'] ?? ''));
+ 
+    $saisie = [
+        'client' => $client,
+        'menu' => $menu,
+        'couverts' => $couvertsTexte,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+    ];
+ 
+/// Réaffiche la page avec un message
+    $afficher = function (string $message, string $type, array $saisie) use ($pdo, $dateJour) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => $type,
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+    };
+ 
+/// R1 : nom du client de 1 à 40 caractères uniquement
+    $longueurNom = mb_strlen($client);
+    if ($longueurNom < 1 || $longueurNom > 40) {
+        $afficher('Refuse - R1', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R1 : couverts = entier de 1 à 50 
+    if (!ctype_digit($couvertsTexte)) {
+        $afficher('Refuse - R1', 'erreur', $saisie);
+        return;
+    }
+    $couverts = (int) $couvertsTexte;
+
+    if ($couverts < 1 || $couverts > 50) {
+        $afficher('Refuse - R1 ', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R1 : le menu doit exister dans la table menus
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $menu]);
+    if ((int) $stmt->fetchColumn() === 0) {
+        $afficher('Refuse - R1', 'erreur', $saisie);
+        return;
+    }
+
+
+/// R2 : les deux dates sont au format AAAA-MM-JJ et existent vraiment
+    $lireDate = function (string $texte) {
+        $d = DateTime::createFromFormat('!Y-m-d', $texte);
+        if ($d === false || $d->format('Y-m-d') !== $texte) {
+            return null;  
+        }
+        return $d;
+    };
+    $debut = $lireDate($dateDebut);
+    $fin = $lireDate($dateFin);
+    if ($debut === null || $fin === null) {
+        $afficher('Refuse -R2', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R2 : la date de fin pas avant la date de début
+    if ($fin < $debut) {
+        $afficher('Refuse -R2', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R2 : duree d'au plus 5 jours, premier et dernier jour compris
+    $nbJours = (int) $debut->diff($fin)->format('%a') + 1;
+    if ($nbJours > 5) {
+        $afficher('Refuse -R2', 'erreur', $saisie);
+        return;
+    }
+
+/// R7 : arrondissement 
+    $montant = 0;
+    $montant = intdiv($montant + 99, 100) * 100; 
+ 
+/// Enregistrement 
+    $stmt = $pdo->prepare(
+        'INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, :montant, \'confirmee\', :date_reservation)'
+    );
+        $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
+        ':montant' => $montant,
+        ':date_reservation' => $dateJour,
+    ]);
+ 
+    $afficher('Accepte', 'succes', []);
+});
+
+Flight::route('POST /annuler/@id', function (string $id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData(); 
+ 
+    $dateJour = trim((string) ($donnees['date_jour'] ?? ''));
+ 
+/// R8 : Raffiche la page avec un message 
+    $afficher = function (string $message, string $type) use ($pdo, $dateJour) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => $type,
+            'saisie' => [],
+            'dateJour' => $dateJour,
+        ]);
+    };
+ 
+/// R8 : La date du jour doit être une vraie date AAAA-MM-JJ
+    $jour = DateTime::createFromFormat('!Y-m-d', $dateJour);
+    if ($jour === false || $jour->format('Y-m-d') !== $dateJour) {
+        $afficher('Refuse -R8', 'erreur');
+        return;
+    }
+ 
+/// R8 : numéro inconnu
+    $reservation = false;
+    if (ctype_digit($id)) {
+        $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+        $stmt->execute([':id' => (int) $id]);
+        $reservation = $stmt->fetch(); 
+    }
+    if ($reservation === false) {
+        $afficher('Refuse -R8', 'erreur');
+        return;
+    }
+ 
+/// R8 : reservation annueler
+    if ($reservation['statut'] === 'annulee') {
+        $afficher('Refuse -R8', 'erreur');
+        return;
+    }
+ 
+/// R8 : ecart en jours entre la date du jour et le premier jour (- si deja commence)
+    $premierJour = new DateTime($reservation['date_debut']);
+    $ecart = (int) $jour->diff($premierJour)->format('%r%a');
+    if ($ecart < 0) {
+        $afficher('Refuse -R8', 'erreur');
+        return;
+    }
+ 
+/// R8 : pourcentage rembourse
+    if ($ecart >= 7) {
+        $pourcentage = 100;
+    } elseif ($ecart >= 3) {
+        $pourcentage = 50;
+    } else {
+        $pourcentage = 0;
+    }
+    $remboursement = intdiv((int) $reservation['montant'] * $pourcentage, 100);
+ 
+/// R8 : annulation (changement de statut)
+    $stmt = $pdo->prepare('UPDATE reservations SET statut = \'annulee\', date_annulation = :date_annulation, remboursement = :remboursement
+    WHERE id = :id'
+    );
+    $stmt->execute([
+        ':date_annulation' => $dateJour,
+        ':remboursement' => $remboursement,
+        ':id' => (int) $id,
+    ]);
+ 
+    $afficher('Accepte', 'succes');
+});
+
 Flight::start();
