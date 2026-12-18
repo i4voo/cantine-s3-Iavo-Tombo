@@ -4,11 +4,11 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
+| Étudiant A | RANDRIANOELISOA Iavo| ETU005085 | i4voo |
 | Étudiant B | | ETU | |
 
 Adresse du dépôt public : 
-
+https://github.com/i4voo/cantine-s3-Iavo-Tombo.git
 ---
 
 ## Aide-mémoire

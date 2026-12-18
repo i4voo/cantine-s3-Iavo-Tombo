@@ -22,6 +22,82 @@ Flight::route('GET /', function () {
     ]);
 });
 
+
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
+
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();   // nom du champ => valeur
+ 
+    $client = trim((string) ($donnees['client'] ?? ''));
+    $menu = trim((string) ($donnees['menu'] ?? ''));
+    $couvertsTexte = trim((string) ($donnees['couverts'] ?? ''));
+    $dateDebut = trim((string) ($donnees['date_debut'] ?? ''));
+    $dateFin = trim((string) ($donnees['date_fin'] ?? ''));
+    $dateJour = trim((string) ($donnees['date_jour'] ?? ''));
+ 
+    $saisie = [
+        'client' => $client,
+        'menu' => $menu,
+        'couverts' => $couvertsTexte,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+    ];
+ 
+/// Réaffiche la page avec un message
+    $afficher = function (string $message, string $type, array $saisie) use ($pdo, $dateJour) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => $type,
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+    };
+ 
+/// R1 : nom du client de 1 à 40 caractères uniquement
+    $longueurNom = mb_strlen($client);
+    if ($longueurNom < 1 || $longueurNom > 40) {
+        $afficher('Refuse - R1', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R1 : couverts = entier de 1 à 50 
+    if (!ctype_digit($couvertsTexte)) {
+        $afficher('Refuse - R1', 'erreur', $saisie);
+        return;
+    }
+    $couverts = (int) $couvertsTexte;
+
+    if ($couverts < 1 || $couverts > 50) {
+        $afficher('Refuse - R1 ', 'erreur', $saisie);
+        return;
+    }
+ 
+/// R1 : le menu doit exister dans la table menus
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $menu]);
+    if ((int) $stmt->fetchColumn() === 0) {
+        $afficher('Refuse - R1', 'erreur', $saisie);
+        return;
+    }
+ 
+/// Enregistrement 
+    $stmt = $pdo->prepare(
+        'INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, \'confirmee\', :date_reservation)'
+    );
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
+        ':date_reservation' => $dateJour,
+    ]);
+ 
+    $afficher('Success ' . $client . '.', 'succes', []);
+});
 
 Flight::start();
