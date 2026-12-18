@@ -22,4 +22,4 @@ Une ligne par demande.
 ## Bilan personnel
 
 - Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu :
-- Une partie de mon code que je sais expliquer sans l'aide de l'IA :
+- J'ai su faire la verification de l'existance d'une tabel en utilisant des requetes prepares sans IA. J'ai su faire l'arrondissement grace aux indications de l'enonce.
