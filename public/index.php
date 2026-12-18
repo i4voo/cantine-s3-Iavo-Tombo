@@ -111,11 +111,14 @@ Flight::route('POST /reserver', function () {
         $afficher('Refuse -R2', 'erreur', $saisie);
         return;
     }
+
+/// R7 : arrondissement 
+    $montant = intdiv($montant + 99, 100) * 100; 
  
 /// Enregistrement 
     $stmt = $pdo->prepare(
         'INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, \'confirmee\', :date_reservation)'
+         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, :montant, \'confirmee\', :date_reservation)'
     );
     $stmt->execute([
         ':client' => $client,
